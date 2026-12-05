@@ -6,13 +6,12 @@ import okhttp3.logging.HttpLoggingInterceptor
 import pro.progr.authapi.AuthInterface
 import pro.progr.authapi.UnauthorizedInterceptor
 import pro.progr.authapi.signingInterceptor
-import pro.progr.authvk.BuildConfig
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object AuthApiProvider {
-    fun api(auth: AuthInterface): AuthApi {
+    fun api(auth: AuthInterface, config: AuthVkConfig): AuthApi {
         val keyServiceHttp = OkHttpClient.Builder()
             .connectTimeout(5, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
@@ -35,14 +34,14 @@ object AuthApiProvider {
 
         val gson = GsonConverterFactory.create(GsonBuilder().create())
         val keyServiceApi = Retrofit.Builder()
-            .baseUrl(BuildConfig.KEY_SERVICE_BASE_URL)
+            .baseUrl(config.keyServiceBaseUrl)
             .client(keyServiceHttp)
             .addConverterFactory(gson)
             .build()
             .create(KeyServiceApi::class.java)
 
         val authSessionApi = Retrofit.Builder()
-            .baseUrl(BuildConfig.AUTH_API_BASE_URL)
+            .baseUrl(config.authApiBaseUrl)
             .client(authHttp)
             .addConverterFactory(gson)
             .build()

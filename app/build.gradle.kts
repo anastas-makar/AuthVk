@@ -1,16 +1,9 @@
-import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
-
 plugins {
     id("com.android.library")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("maven-publish")
 }
-
-val lp = gradleLocalProperties(rootDir, providers)
-val legacyApiBaseUrl = lp.getProperty("API_BASE_URL") ?: "http://localhost/"
-val keyServiceBaseUrl = lp.getProperty("KEY_SERVICE_BASE_URL") ?: legacyApiBaseUrl
-val authApiBaseUrl = lp.getProperty("AUTH_API_BASE_URL") ?: legacyApiBaseUrl
 
 android {
     namespace = "pro.progr.authvk"
@@ -21,8 +14,6 @@ android {
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "KEY_SERVICE_BASE_URL", "\"$keyServiceBaseUrl\"")
-        buildConfigField("String", "AUTH_API_BASE_URL", "\"$authApiBaseUrl\"")
     }
 
     // AAR не подписывается — signingConfigs не нужен
@@ -101,7 +92,7 @@ publishing {
         create<MavenPublication>("release") {
             groupId = "pro.progr"
             artifactId = "auth-vk"
-            version = "1.1.2-alpha"
+            version = "1.1.3-alpha"
 
             // ВАЖНО: берём AAR и sourcesJar из компонента release,
             // а не руками по пути в build/outputs

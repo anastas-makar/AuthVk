@@ -18,19 +18,19 @@
 
 ## Настройка адресов
 
-В `local.properties` основного проекта задаются два адреса, обязательно с `/`
-в конце:
+AuthVk не читает `local.properties` и не вшивает адреса в AAR. Корневое приложение читает свои настройки и передаёт их через `AuthVkConfig`:
 
-```properties
-KEY_SERVICE_BASE_URL=https://keys.example.com/
-AUTH_API_BASE_URL=https://auth.example.com/
+```kotlin
+val authVkConfig = AuthVkConfig(
+    keyServiceBaseUrl = BuildConfig.KEY_SERVICE_BASE_URL,
+    authApiBaseUrl = BuildConfig.AUTH_API_BASE_URL
+)
+val authApi = AuthApiProvider.api(auth, authVkConfig)
 ```
 
-Для совместимости во время перехода обе настройки используют старый
-`API_BASE_URL`, если отдельное значение отсутствует.
+Оба адреса должны использовать HTTPS и заканчиваться `/`. `keyServiceBaseUrl` задаёт базу для запроса входа (`auth/vk`), `authApiBaseUrl` — для подписанного logout (`auth/logout`). Настройки принадлежат приложению, поэтому один AAR можно подключать в разные приложения с разными адресами.
 
-Запрос входа уходит в ключницу, а подписанный logout — непосредственно в Auth.
-Тело и заголовки ответа ключницы не записываются в HTTP-лог.
+Запрос входа уходит в ключницу, а подписанный logout — непосредственно в Auth. Тело и заголовки ответа ключницы не записываются в HTTP-лог.
 
 ## Создание ViewModel
 
@@ -54,7 +54,7 @@ val personalCrypto: PersonalCrypto = AndroidPersonalCrypto(applicationContext)
 
 Сначала нужно опубликовать `pro.progr:personal-crypto:0.0.1-alpha` и
 `pro.progr:diagnostics:0.1.0-alpha`, затем собирать и публиковать
-`pro.progr:auth-vk:1.1.2-alpha`.
+`pro.progr:auth-vk:1.1.3-alpha`.
 
 `Diagnostics` передаётся снаружи, чтобы приложение само выбирало приёмник
 диагностики. AuthVk добавляет безопасные breadcrumbs по этапам авторизации,
@@ -68,3 +68,8 @@ val personalCrypto: PersonalCrypto = AndroidPersonalCrypto(applicationContext)
 Правила резервного копирования окончательно задаёт основное приложение. Оно
 должно исключить `auth.prefs.xml`, `tink_prefs.xml`,
 `personal_crypto.prefs.xml` и `personal_crypto_tink_prefs.xml`.
+
+
+### Runtime API configuration
+
+This library does not embed service URLs in its AAR. The host application must provide its endpoint configuration through `AuthVkConfig`, `OwlGameConfig`, or `TodosConfig` at composition-root construction time. Each URL must use HTTPS and end with `/`. CI publishes the release artifact to GitHub Packages; repository credentials are supplied through `GITHUB_USERNAME` and `GITHUB_TOKEN`.
