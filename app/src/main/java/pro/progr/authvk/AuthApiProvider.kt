@@ -49,6 +49,7 @@ object AuthApiProvider {
 
         return object : AuthApi {
             override suspend fun signIn(body: AuthVkRequest) = keyServiceApi.signIn(body)
+            override suspend fun deleteAccount(body: VkAccountDeletionRequest) = keyServiceApi.deleteAccount(body)
             override suspend fun logout() = authSessionApi.logout()
         }
     }

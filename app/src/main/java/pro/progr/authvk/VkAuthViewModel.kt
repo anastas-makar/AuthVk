@@ -175,6 +175,92 @@ class VkAuthViewModel @JvmOverloads constructor(
         }
     }
 
+    fun deleteAccount() {
+        if (signingIn.value) return
+        diagnostics.breadcrumb("auth: account_deletion_started")
+        errorMsg.value = null
+        signingIn.value = true
+
+        viewModelScope.launch(Dispatchers.Default) {
+            try {
+                VKID.instance.authorize(
+                    callback = object : VKIDAuthCallback {
+                        override fun onAuth(accessToken: AccessToken) {
+                            viewModelScope.launch(Dispatchers.IO) {
+                                var deletionSucceeded = false
+                                try {
+                                    val response = api.deleteAccount(
+                                        VkAccountDeletionRequest(vkAccessToken = accessToken.token)
+                                    )
+                                    if (!response.isSuccessful || response.body()?.deleted != true) {
+                                        diagnostics.breadcrumb("auth: account_deletion_http_error status=${response.code()}")
+                                        throw AuthHttpException(response.code())
+                                    }
+                                    deletionSucceeded = true
+                                    diagnostics.breadcrumb("auth: key_service_account_deleted")
+
+                                    // The VK proof has been accepted and the account marked deleted.
+                                    // Log out the current Auth session only after that succeeds.
+                                    if (auth.getSessionId() != null) {
+                                        try {
+                                            api.logout()
+                                        } catch (e: Throwable) {
+                                            diagnostics.reportNonFatal(e, issueKey = "auth_logout_after_account_deletion_failed")
+                                        }
+                                    }
+                                    auth.clearSession()
+                                    personalCrypto.clearKey()
+                                    errorMsg.value = null
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: AuthHttpException) {
+                                    diagnostics.reportNonFatal(e, issueKey = "auth_account_deletion_http_error")
+                                    errorMsg.value = when {
+                                        e.statusCode >= 500 -> appContext.getString(R.string.account_deletion_server_error)
+                                        e.statusCode == 401 || e.statusCode == 403 -> appContext.getString(R.string.account_deletion_vk_rejected)
+                                        else -> appContext.getString(R.string.account_deletion_failed)
+                                    }
+                                } catch (e: java.io.IOException) {
+                                    diagnostics.reportNonFatal(e, issueKey = "auth_account_deletion_network_error")
+                                    errorMsg.value = appContext.getString(R.string.account_deletion_network_error)
+                                } catch (e: Throwable) {
+                                    diagnostics.reportNonFatal(e, issueKey = "auth_account_deletion_failed")
+                                    errorMsg.value = appContext.getString(R.string.account_deletion_failed)
+                                } finally {
+                                    if (deletionSucceeded) {
+                                        diagnostics.breadcrumb("auth: local_session_cleared_after_account_deletion")
+                                    }
+                                    signingIn.value = false
+                                }
+                            }
+                        }
+
+                        override fun onFail(fail: VKIDAuthFail) {
+                            errorMsg.value = when (fail) {
+                                is VKIDAuthFail.Canceled -> appContext.getString(R.string.account_deletion_vk_cancelled)
+                                else -> {
+                                    diagnostics.reportNonFatal(
+                                        IllegalStateException("vk_id_reauthorization_for_deletion_failed"),
+                                        issueKey = "auth_account_deletion_vk_authorization_failed"
+                                    )
+                                    appContext.getString(R.string.account_deletion_vk_failed)
+                                }
+                            }
+                            signingIn.value = false
+                        }
+                    },
+                    params = VKIDAuthParams { }
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                diagnostics.reportNonFatal(e, issueKey = "auth_account_deletion_vk_authorize_call_failed")
+                errorMsg.value = appContext.getString(R.string.account_deletion_vk_failed)
+                signingIn.value = false
+            }
+        }
+    }
+
     private fun saveAuthorization(body: AuthVkResponse) {
         try {
             // Сначала сохраняем ключ. Авторизованное состояние Auth публикуется

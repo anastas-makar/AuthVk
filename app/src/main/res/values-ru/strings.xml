@@ -6,4 +6,18 @@
     <string name="logout">Выйти</string>
     <string name="auth_failed">Ошибка авторизации</string>
     <string name="auth_cancelled">Вход отменён</string>
+    <string name="account_action_title">Выход из аккаунта</string>
+    <string name="logout_confirmation">Вы действительно хотите выйти?</string>
+    <string name="delete_account_option">Также удалить аккаунт «Спаси Сову»</string>
+    <string name="continue_label">Продолжить</string>
+    <string name="cancel">Отмена</string>
+    <string name="delete_account_confirm_title">Удалить аккаунт?</string>
+    <string name="delete_account_confirm_message">Это действие нельзя отменить. Аккаунт «Спаси Сову» будет помечен для удаления, а сессии завершатся на всех устройствах. Ваш VK ID не удаляется.</string>
+    <string name="delete_account_action">Удалить аккаунт</string>
+    <string name="account_deletion_server_error">Не удалось подтвердить удаление. Состояние аккаунта могло измениться, а сессия на этом устройстве могла завершиться. Повторите удаление.</string>
+    <string name="account_deletion_vk_rejected">VK не подтвердил ваш аккаунт. Вы остались в аккаунте; попробуйте ещё раз.</string>
+    <string name="account_deletion_failed">Не удалось удалить аккаунт. Вы остались в аккаунте; попробуйте ещё раз.</string>
+    <string name="account_deletion_network_error">Из-за ошибки сети удаление не удалось подтвердить. Состояние аккаунта могло измениться. Повторите удаление.</string>
+    <string name="account_deletion_vk_cancelled">Вы отменили авторизацию VK. Аккаунт не удалён.</string>
+    <string name="account_deletion_vk_failed">Не удалось повторно авторизоваться через VK. Аккаунт не удалён.</string>
 </resources>
