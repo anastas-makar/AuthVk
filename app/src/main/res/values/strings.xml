@@ -14,7 +14,7 @@
     <string name="delete_account_confirm_title">Delete your account?</string>
     <string name="delete_account_confirm_message">This cannot be undone. Your Save An Owl account will be marked for deletion and signed out on all devices. Your VK ID itself will not be deleted.</string>
     <string name="delete_account_action">Delete account</string>
-    <string name="account_deletion_server_error">The deletion could not be confirmed. The account state may have changed, and this device\\'s session may no longer work. Retry the deletion.</string>
+    <string name="account_deletion_server_error">The deletion could not be confirmed. The account state may have changed, and the session on this device may no longer work. Retry the deletion.</string>
     <string name="account_deletion_vk_rejected">VK could not confirm your account. You are still signed in; try again.</string>
     <string name="account_deletion_failed">Could not delete the account. You are still signed in; try again.</string>
     <string name="account_deletion_network_error">The network failed before deletion could be confirmed. The account state may have changed. Retry the deletion.</string>
