@@ -13,7 +13,8 @@ class VkAuthViewModelFactory @JvmOverloads constructor(
     private val auth: AuthInterface,
     private val personalCrypto: PersonalCrypto,
     private val api: AuthApi,
-    private val diagnostics: Diagnostics = NoOpDiagnostics
+    private val diagnostics: Diagnostics = NoOpDiagnostics,
+    private val onAccountDeleted: suspend () -> Unit = {}
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -22,7 +23,8 @@ class VkAuthViewModelFactory @JvmOverloads constructor(
             auth = auth,
             personalCrypto = personalCrypto,
             api = api,
-            diagnostics = diagnostics
+            diagnostics = diagnostics,
+            onAccountDeleted = onAccountDeleted
         ) as T
     }
 }

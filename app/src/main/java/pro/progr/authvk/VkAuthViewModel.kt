@@ -10,6 +10,7 @@ import com.vk.id.auth.VKIDAuthCallback
 import com.vk.id.auth.VKIDAuthParams
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import pro.progr.diagnostics.Diagnostics
 import pro.progr.diagnostics.NoOpDiagnostics
 import pro.progr.authapi.AuthInterface
@@ -29,7 +31,8 @@ class VkAuthViewModel @JvmOverloads constructor(
     private val auth: AuthInterface,
     private val personalCrypto: PersonalCrypto,
     private val api: AuthApi,
-    private val diagnostics: Diagnostics = NoOpDiagnostics
+    private val diagnostics: Diagnostics = NoOpDiagnostics,
+    private val onAccountDeleted: suspend () -> Unit = {}
 ) : ViewModel() {
     private val appContext = context.applicationContext
     private val signingIn = MutableStateFlow(false)
@@ -210,7 +213,21 @@ class VkAuthViewModel @JvmOverloads constructor(
                                     }
                                     auth.clearSession()
                                     personalCrypto.clearKey()
-                                    errorMsg.value = null
+                                    try {
+                                        withContext(NonCancellable) {
+                                            onAccountDeleted()
+                                        }
+                                        diagnostics.breadcrumb("auth: local_account_data_cleared")
+                                        errorMsg.value = null
+                                    } catch (e: Throwable) {
+                                        diagnostics.reportNonFatal(
+                                            e,
+                                            issueKey = "auth_account_deleted_local_cleanup_failed"
+                                        )
+                                        errorMsg.value = appContext.getString(
+                                            R.string.account_deletion_local_cleanup_error
+                                        )
+                                    }
                                 } catch (e: CancellationException) {
                                     throw e
                                 } catch (e: AuthHttpException) {

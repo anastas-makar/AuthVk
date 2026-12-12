@@ -71,7 +71,7 @@ val personalCrypto: PersonalCrypto = AndroidPersonalCrypto(applicationContext)
 
 Сначала нужно опубликовать `pro.progr:personal-crypto:0.0.1-alpha` и
 `pro.progr:diagnostics:0.1.0-alpha`, затем собирать и публиковать
-`pro.progr:auth-vk:1.2.0-alpha`.
+`pro.progr:auth-vk:1.3.0-alpha`.
 
 `Diagnostics` передаётся снаружи, чтобы приложение само выбирало приёмник
 диагностики. AuthVk добавляет безопасные breadcrumbs по этапам авторизации,

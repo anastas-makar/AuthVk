@@ -92,7 +92,7 @@ publishing {
         create<MavenPublication>("release") {
             groupId = "pro.progr"
             artifactId = "auth-vk"
-            version = "1.2.1-alpha"
+            version = "1.3.0-alpha"
 
             // ВАЖНО: берём AAR и sourcesJar из компонента release,
             // а не руками по пути в build/outputs

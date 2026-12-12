@@ -12,7 +12,7 @@
     <string name="continue_label">Continue</string>
     <string name="cancel">Cancel</string>
     <string name="delete_account_confirm_title">Delete your account?</string>
-    <string name="delete_account_confirm_message">This cannot be undone. Your Save An Owl account will be marked for deletion and signed out on all devices. Your VK ID itself will not be deleted.</string>
+    <string name="delete_account_confirm_message">You will lose all your notes and game world. After deletion, you can create a new account with the same VK ID.</string>
     <string name="delete_account_action">Delete account</string>
     <string name="account_deletion_server_error">The deletion could not be confirmed. The account state may have changed, and the session on this device may no longer work. Retry the deletion.</string>
     <string name="account_deletion_vk_rejected">VK could not confirm your account. You are still signed in; try again.</string>
@@ -20,4 +20,5 @@
     <string name="account_deletion_network_error">The network failed before deletion could be confirmed. The account state may have changed. Retry the deletion.</string>
     <string name="account_deletion_vk_cancelled">VK authorization was canceled. Your account was not deleted.</string>
     <string name="account_deletion_vk_failed">Could not reauthorize with VK. Your account was not deleted.</string>
+    <string name="account_deletion_local_cleanup_error">Your account was deleted, but data on this device could not be cleared. Restart the app and check that your notes and game world are gone.</string>
 </resources>

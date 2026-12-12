@@ -25,6 +25,19 @@ object DeviceIdProvider {
         cached = id
     }
 
+    /** Starts a fresh installation identity after the account and local databases are deleted. */
+    fun reset(context: Context): String = synchronized(this) {
+        val id = UUID.randomUUID().toString()
+        val saved = context.applicationContext
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY, id)
+            .commit()
+        check(saved) { "Could not reset device id" }
+        cached = id
+        id
+    }
+
     fun get(): String =
         cached ?: error("DeviceIdProvider not initialized — call init(context) earlier")
 }
