@@ -80,7 +80,7 @@ dependencies {
     api("pro.progr:personal-crypto:0.0.1-alpha")
 
     // VK ID SDK
-    implementation("com.vk.id:vkid:2.5.1")
+    implementation("com.vk.id:vkid:2.7.3")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
@@ -92,7 +92,7 @@ publishing {
         create<MavenPublication>("release") {
             groupId = "pro.progr"
             artifactId = "auth-vk"
-            version = "1.3.0-alpha"
+            version = "1.3.1-alpha"
 
             // ВАЖНО: берём AAR и sourcesJar из компонента release,
             // а не руками по пути в build/outputs
